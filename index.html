@@ -233,6 +233,8 @@
 <script>
 (function(){
   var SRC = (new URLSearchParams(location.search).get("src") || "khong-ro").replace(/[^a-zA-Z0-9_\-]/g,"").slice(0,30) || "khong-ro";
+  // Giữ nguồn trong bộ nhớ phiên rồi xóa ?src=... khỏi thanh địa chỉ cho gọn
+  try { if (location.search.indexOf("src=") >= 0) { sessionStorage.setItem("src", SRC); history.replaceState(null, "", location.pathname + location.hash); } else if (sessionStorage.getItem("src")) { SRC = sessionStorage.getItem("src"); } } catch (e) {}
   var API = "https://script.google.com/macros/s/AKfycbxrNGapp3ZQUmOlrrqy5LXUT5kCIoSBZ1cmfs2zER_QKfPkv5-CQYhuTkAbTcxgCjEN/exec";               // nguồn tin (facebook, zalo, tiktok...) lấy từ đường link ?src=
   var CUR_YEAR = new Date().getFullYear();
   var $ = function(id){return document.getElementById(id);};

@@ -46,6 +46,7 @@
   .formbox .sub{margin:0 0 14px;color:var(--mute);font-size:14.5px}
   label{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
   label .req{color:var(--err)}
+  label .opt{color:var(--mute);font-weight:400;font-size:13px}
   input[type=text],input[type=tel],select{width:100%;font-size:17px;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
   select{background-image:linear-gradient(45deg,transparent 50%,#5b6675 50%),linear-gradient(135deg,#5b6675 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
   input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(20,80,163,.15)}
@@ -173,12 +174,12 @@
       <p class="sub">Chỉ 30 giây. Phòng nhân sự sẽ gọi lại cho bạn trong 1 ngày làm việc để hẹn lịch phỏng vấn.</p>
       <form id="f" novalidate autocomplete="on">
         <div class="field" id="f-name">
-          <label for="name">Họ và tên <span class="req">*</span></label>
+          <label for="name">Họ và tên <span class="opt">(không bắt buộc)</span></label>
           <input type="text" id="name" name="name" autocomplete="name" placeholder="VD: Nguyễn Văn An" maxlength="60">
           <div class="msg">Vui lòng nhập họ và tên đầy đủ.</div>
         </div>
         <div class="field" id="f-year">
-          <label for="year">Năm sinh <span class="req">*</span></label>
+          <label for="year">Năm sinh <span class="opt">(không bắt buộc)</span></label>
           <input type="tel" id="year" name="year" inputmode="numeric" pattern="[0-9]*" placeholder="VD: 1995" maxlength="4">
           <div class="msg" id="year-msg">Vui lòng nhập năm sinh 4 chữ số.</div>
         </div>
@@ -188,7 +189,7 @@
           <div class="msg">Số điện thoại chưa đúng (10 số, bắt đầu bằng 0).</div>
         </div>
         <div class="field" id="f-addr">
-          <label for="addr">Nơi ở hiện tại <span class="req">*</span></label>
+          <label for="addr">Nơi ở hiện tại <span class="opt">(không bắt buộc)</span></label>
           <input type="text" id="addr" name="addr" autocomplete="address-level2" placeholder="VD: Thôn …, xã Đông Quan, Hưng Yên" maxlength="120">
           <div class="msg">Vui lòng nhập nơi ở (thôn/xã, tỉnh).</div>
         </div>
@@ -246,14 +247,14 @@
   function validate(){
     var ok = true, first = null;
     var name = $("name").value.trim().replace(/\s+/g," ");
-    var badName = name.length < 4 || name.indexOf(" ") < 0 || /\d/.test(name);
-    setBad("f-name", badName); if (badName){ok=false; first = first||"name";}
 
-    var y = parseInt(onlyDigits($("year").value),10);
+    var yRaw = onlyDigits($("year").value), y = parseInt(yRaw,10);
     var yMsg = "";
-    if (!y || String(y).length!==4 || y < CUR_YEAR-70 || y > CUR_YEAR) yMsg = "Vui lòng nhập năm sinh 4 chữ số, ví dụ 1995.";
-    else if (CUR_YEAR - y < 18) yMsg = "Rất tiếc, vị trí này chỉ nhận người từ đủ 18 tuổi.";
-    $("year-msg").textContent = yMsg || "Vui lòng nhập năm sinh 4 chữ số.";
+    if (yRaw){
+      if (String(y).length!==4 || y < CUR_YEAR-80 || y > CUR_YEAR) yMsg = "Năm sinh cần 4 chữ số, ví dụ 1995 (có thể để trống).";
+      else if (CUR_YEAR - y < 18) yMsg = "Rất tiếc, vị trí này chỉ nhận người từ đủ 18 tuổi.";
+    }
+    $("year-msg").textContent = yMsg || "Năm sinh cần 4 chữ số.";
     setBad("f-year", !!yMsg); if (yMsg){ok=false; first = first||"year";}
 
     var p = normPhone($("phone").value);
@@ -261,12 +262,9 @@
     setBad("f-phone", badP); if (badP){ok=false; first = first||"phone";}
 
     var a = $("addr").value.trim();
-    var badA = a.length < 4;
-    setBad("f-addr", badA); if (badA){ok=false; first = first||"addr";}
-
 
     if (first) $(first).focus();
-    return ok ? {name:name, year:String(y), phone:p, addr:a, job:$("job").value, src:SRC, website:$("website").value} : null;
+    return ok ? {name:name, year:(yRaw && !yMsg ? String(y) : ""), phone:p, addr:a, job:$("job").value, src:SRC, website:$("website").value} : null;
   }
 
   ["name","year","phone","addr"].forEach(function(id){
